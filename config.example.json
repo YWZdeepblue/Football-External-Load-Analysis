@@ -1,0 +1,9 @@
+{
+  "baseline": "../authorised_input/baseline",
+  "drill_audit": "../authorised_input/drill_audit",
+  "frozen_tables": "../authorised_input/frozen_analysis_tables",
+  "figure_inputs": "../authorised_input/supplementary_figure_inputs",
+  "main_figure_inputs": "../authorised_input/main_figure_inputs",
+  "figure2_inputs": "../authorised_input/figure_2_inputs",
+  "output": "../private_analysis_output"
+}

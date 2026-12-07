@@ -1,0 +1,19 @@
+from stage35_common import *
+s=read('03_change_contrast/Change_Contrast_Summary.csv');loo=read('03_change_contrast/Leave_One_Interval_Out.csv');lpo=read('03_change_contrast/Leave_One_Player_Out.csv');per=read('03_change_contrast/Per_Interval_Change_Contrasts.csv');sens=read('03_change_contrast/Robustness_And_Common_Drill_Subsets.csv');models=read('03_change_contrast/Crossed_REML_Diagnostics.csv');d=data('analysis_records');rawbad=d[d.raw_pl.notna()&d.pl.isna()];st=[]
+for label in s.contrast:
+ a=loo[loo.contrast.eq(label)];b=lpo[lpo.contrast.eq(label)];c=per[per.contrast.eq(label)];st.append(dict(contrast=label,intervals=len(c),positive_interval_means=int(c.D.gt(0).sum()),negative_interval_means=int(c.D.lt(0).sum()),per_interval_D_min=c.D.min(),per_interval_D_max=c.D.max(),LOO_D_min=a.estimate.min(),LOO_D_max=a.estimate.max(),LOO_CI_low_min=a.CI_low.min(),LOO_CI_low_max=a.CI_low.max(),LPO_D_min=b.estimate.min(),LPO_D_max=b.estimate.max(),LPO_CI_low_min=b.CI_low.min(),LPO_CI_low_max=b.CI_low.max()))
+st=pd.DataFrame(st);save('03_change_contrast/Stability_Summary.csv',st);save('09_review_reports/internal_audit/Raw_PL_Excluded_Records.csv',rawbad[['record_id','player_id','event_id','event_date','md_label','source_file','source_sheet','source_row','raw_pl','pl','mii3_pl_rate']])
+write('03_change_contrast/TD_Peak3_Common_Pair_Test.md','# 累计TD与3分钟峰值共同配对直接检验\n\n'+mdtable(s[s.contrast.eq('TD_peak3')].T.reset_index().rename(columns={'index':'指标',0:'结果'}))+'\n\nD按每条同人同区间先求百分比变化，再取峰值变化减累计量变化，区间内球员等权、区间间等权。正D表示累计量下降较多。主95%CI为球员/区间两维聚类CR1加减交集，有限簇t参考自由度16；不是将两条单独显著性结果相减。\n\n原270共同四指标的“均值之比变化”−33.38%与−9.01%保留在对照列；新检验估计“逐记录百分比变化的等权均值”−30.53%与−8.12%，两者不是同一估计量。MD原量仍来自相同270条集合。不能混用原比值均值与新差分区间。\n')
+pl=s[s.contrast.eq('PL_peak3')].iloc[0]
+write('03_change_contrast/PL_Peak3_Common_Pair_Test.md',f'''# 累计PL与3分钟PL峰值共同配对
+
+共同样本{int(pl.N)}配对、{int(pl.P)}人、{int(pl.C)}区间。只纳入两日有效累计PL及两日有效3分钟PL峰值，MD−3分母为正。累计PL较峰值多下降{pl.D:.2f}个百分点，双向聚类95%CI {pl.CI_low:.2f}至{pl.CI_high:.2f}。
+
+原有效PL/min配对177、PL峰值261不能直接互比；本检验另建173共同集合。累计量和峰值分开有效性审查。原始PL非缺失但分析PL无效共{len(rawbad)}条、{rawbad.event_id.nunique()}活动；具体源单元格留内部核查，缺失PL未从峰值或其他指标反推。整活动剔除敏感性见Robustness_And_Common_Drill_Subsets.csv；本共同173集合已经不含这些活动，剔除不改变N或结果，不将此重复计算称作额外支持。
+
+原量均值、逐记录变化、近似区间、交叉随机模型、逐区间、留一与正值对数稳健性都保留。总PL清理不使独立源峰值自动失效，也不因此把机械指标标为与跑动距离等价。
+''')
+write('09_review_reports/Result_Stability_and_Limitations.md','# 结果稳定性与研究边界\n\n'+mdtable(st.round(4))+'\n\n主累计量差在两维聚类、交叉REML及正值对数差中方向一致；逐区间仍有差异，不能以总体正均值断言每区间皆相同。TD/min—峰值主双向区间下界接近0，交叉REML区间跨0；PL/min—峰值两种区间均跨0。平均速率差弱于累计量差，不应将四项结果合称全都稳定。\n\n主区间包含有限簇参考修正，仍是近似。交叉REML为不同权重/模型估计，与等区间点不混配区间。C中仅6个独立区间，机械C只有2区间，不作跨区间机制验证；个体相关及分解有数学耦合，不能当独立解释度或因果效应。\n\nB为选择性内容可识别子集，A/B和同事件日A/B比较同时报告。完整微周期的严格环节只10条1目标，保持实例层级，原59条整课微周期研究保留。缺起止、场地、休息及内部负荷，不把闭合视为已证明时间互斥。已观测正式比赛参照具有采集选择性，客场缺失不补0。\n\n普通环节PL/5分钟峰值缺少可靠覆盖，因此不能用跑动内容分解验证机械变化；1/3分钟环节列只在有效集合分析。各记录最高已观测环节峰值与整课完全相同，不能当作独立的峰值层级差或新增验证。具体类别峰值与整课则用同人同课共同集合比较。\n')
+methods=[dict(title='Robust Inference With Multiway Clustering',authors='Cameron AC, Gelbach JB, Miller DL',year=2011,journal='Journal of Business & Economic Statistics',volume='29',issue='2',pages='238–249',doi='10.1198/jbes.2010.07136',url='https://doi.org/10.1198/jbes.2010.07136',primary_working_paper='https://cameron.econ.ucdavis.edu/research/JBESpaper2009version.pdf'),dict(title='Variance Component Analysis Crossed analysis',authors='statsmodels',year=2026,url='https://www.statsmodels.org/stable/examples/notebooks/generated/variance_components.html',use='single top-level group and crossed variance components; installed statsmodels0.15.0')]
+dump('logs/statistical_method_sources.json',methods)
+archive_code(__file__);print(st.to_string(index=False));print('PL bad',len(rawbad),rawbad.event_id.nunique());print('COUNTERPART MODEL',models[['contrast','estimate','Wald_low','Wald_high','stable']].to_string(index=False))

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, cite the authors and the Git commit used."
+title: "Football External Load Analysis"
+type: software
+authors:
+  - family-names: Zhang
+    given-names: Yiwei
+repository-code: "https://github.com/YWZdeepblue/Football-External-Load-Analysis"
+keywords:
+  - association football
+  - external load
+  - GPS monitoring
+  - reproducibility
