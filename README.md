@@ -2,20 +2,6 @@
 
 Analysis code for a longitudinal study of accumulated and peak external loads in professional football. The analyses describe changes from match day minus three (MD−3) to match day minus one (MD−1), the contribution of training activities to distance, and training loads relative to each player's next officially scheduled match with eligible observations.
 
-## Scope and files
-
-| Location | Contents |
-|---|---|
-| `run_analysis.py` and `config.example.json` | Entry point, analysis order and external input locations |
-| `src/stage35_*.py` | Main analysis, two-way cluster-robust inference, crossed random effects, time–rate decomposition and individual match references |
-| `src/stage36_*.py` | Window, game-format and match-reference sensitivity analyses |
-| `src/prepare_monitoring.py` | Reading preselected workbook cells and quality-controlling the original primary whole-activity metrics and matched drill peaks |
-| `src/*figures.py` | Main and supplementary figures and the English supplementary labels |
-| `examples/synthetic_smoke.py` | Artificial workbook and paired records for a smoke test |
-| [`docs/`](docs/) | Input schemas, units and manuscript-to-output crosswalk |
-
-The main runner starts with the quality-controlled exports used for the paper. The preparation module provides workbook-cell extraction and the applicable metric checks once record and source selections have been reviewed. The original PDF/workbook reconciliation, player and fixture linkage, special source-selection decisions and workbook presentation history are maintained separately by the study team. Those steps depended on internal reporting formats and private linkage records. See the [data dictionary](docs/Data_Dictionary.md) for input requirements and the [output crosswalk](docs/Analysis_Outputs.md) for coverage.
-
 ## Installation
 
 Use Python 3.11 in a dedicated environment. The versions in `requirements.txt` match the verified analysis and plotting environment. The figure scripts use Arial and Microsoft YaHei where available, with Times New Roman for the English supplementary SVG labels. Font substitutions may change the visual rendering.
