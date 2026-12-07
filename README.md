@@ -31,6 +31,5 @@ python examples/synthetic_smoke.py --output ../synthetic_run
 
 ## Data access and citation
 
-Individual GPS records, vendor reports, player and activity linkage data, original training labels and record-level outputs are subject to participant confidentiality and club authorisation. Contact the study's corresponding author about authorised data access and provide the analytical scope of your request.
-
+Individual GPS records, vendor reports, player and activity linkage data, original training labels and record-level outputs are subject to participant confidentiality and club authorisation.
 Cite this software using [CITATION.cff](CITATION.cff) together with the exact commit used. Cite the article separately when formal bibliographic details are available. A distribution licence is pending confirmation by the code rights holders.
